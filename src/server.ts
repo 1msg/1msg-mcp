@@ -5,6 +5,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 
 import type { McpServerConfig } from './config';
 
+import { attachChannelApiServiceToken } from './channel-api-service-token';
 import { toClientConfig } from './config';
 import { invokeGeneratedTool } from './handlers.generated';
 import { jsonSchemaToZod } from './json-schema-to-zod';
@@ -58,6 +59,7 @@ function formatToolError(error: unknown): string {
 
 /** Create MCP server with all generated Chat API tools. */
 export function createMcpServer(client: Client, platform?: PlatformClient | undefined): McpServer {
+  attachChannelApiServiceToken(client);
   polyfillChannelSettings(client);
   const server = new McpServer({
     name: SERVER_NAME,

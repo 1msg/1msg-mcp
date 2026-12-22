@@ -128,7 +128,12 @@ export function loadMcpConfig(): McpServerConfig {
   };
 }
 
-/** Build SDK ClientConfig from MCP env config. */
+/**
+ * Build SDK ClientConfig from MCP env config.
+ * Published @1msg/sdk 2.0.4 ClientConfig has no headers field, so the contour
+ * token is not copied here. Hosted MCP attaches X-1MSG-Service-Token after
+ * Client construction. The query token stays the customer channel token.
+ */
 export function toClientConfig(config: McpServerConfig): ClientConfig {
   return new ClientConfig({
     baseUrl: config.baseUrl,

@@ -1,9 +1,18 @@
+import { channelApiServiceHeaders } from './channel-api-service-token';
+
 type ChannelSettingsClient = {
   config: { buildRequestUrl?: (path: string) => string };
   channel?: object;
   messaging?: object;
   webhooks?: object;
 };
+
+/** Merge contour service-token headers onto a polyfill fetch without putting the token in the query string. */
+function polyfillHeaders(headers?: Record<string, string>): Record<string, string> | undefined {
+  const serviceHeaders = channelApiServiceHeaders();
+  if (!headers && !serviceHeaders) return undefined;
+  return { ...headers, ...serviceHeaders };
+}
 
 async function readJson(response: Response): Promise<unknown> {
   if (!response.ok) {
@@ -33,9 +42,10 @@ async function postJsonSafe(
   path: string,
   payload: unknown,
 ): Promise<unknown> {
+  const headers = polyfillHeaders({ 'Content-Type': 'application/json' });
   const response = await fetch(buildUrl(path), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    ...(headers ? { headers } : {}),
     body: JSON.stringify(payload ?? {}),
   });
   return readJson(response);
@@ -125,8 +135,10 @@ async function deleteMediaRequest(
   buildUrl: (path: string) => string,
   mediaId: string,
 ): Promise<unknown> {
+  const headers = polyfillHeaders();
   const response = await fetch(buildUrl(`/media/${encodeURIComponent(mediaId)}`), {
     method: 'DELETE',
+    ...(headers ? { headers } : {}),
   });
   if (response.ok) {
     const text = await response.text();
@@ -161,7 +173,8 @@ export function polyfillChannelSettings(client: ChannelSettingsClient): void {
 
   if (typeof channel.listSettings !== 'function') {
     channel.listSettings = async () => {
-      return readJson(await fetch(buildUrl('/settings')));
+      const headers = polyfillHeaders();
+      return readJson(await fetch(buildUrl('/settings'), headers ? { headers } : undefined));
     };
   }
 

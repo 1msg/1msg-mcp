@@ -9,10 +9,14 @@ describe('logging redaction', () => {
       body: 'hello world',
       tool: 'send_message',
       nested: { apiKey: 'x', count: 1 },
+      'X-1MSG-Service-Token': 'contour-fixture',
+      CHANNEL_API_SERVICE_TOKEN: 'contour-fixture',
     }) as Record<string, unknown>;
 
     expect(redacted.authorization).toBe('[redacted]');
     expect(redacted.token).toBe('[redacted]');
+    expect(redacted['X-1MSG-Service-Token']).toBe('[redacted]');
+    expect(redacted.CHANNEL_API_SERVICE_TOKEN).toBe('[redacted]');
     expect(redacted.phone).toBe('[redacted-pii]');
     expect(redacted.body).toBe('[redacted-pii]');
     expect(redacted.tool).toBe('send_message');

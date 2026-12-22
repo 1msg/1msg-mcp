@@ -30,7 +30,29 @@ describe('polyfillChannelSettings', () => {
   });
 
   afterEach(() => {
+    delete process.env.CHANNEL_API_SERVICE_TOKEN;
     jest.restoreAllMocks();
+  });
+
+  it('attaches X-1MSG-Service-Token on polyfill fetch when CHANNEL_API_SERVICE_TOKEN is set', async () => {
+    process.env.CHANNEL_API_SERVICE_TOKEN = 'contour-fixture';
+    const client = {
+      config: { buildRequestUrl: (path: string) => `https://api.test${path}` },
+      channel: {},
+    };
+    polyfillChannelSettings(client);
+
+    await (
+      client.channel as {
+        listSettings: (token: string) => Promise<unknown>;
+      }
+    ).listSettings('tok');
+
+    expect(calls[0]?.url).toBe('https://api.test/settings');
+    expect(calls[0]?.url).not.toContain('contour-fixture');
+    expect(calls[0]?.init?.headers).toEqual({
+      'X-1MSG-Service-Token': 'contour-fixture',
+    });
   });
 
   it('POSTs send_contact JSON with formatted_name, not camelCase', async () => {

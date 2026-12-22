@@ -6,6 +6,8 @@ const REDACT_KEYS = new Set([
   'apikey',
   'chat_api_token',
   'x-api-key',
+  'x1msgservicetoken',
+  'channelapiservicetoken',
   'password',
   'secret',
 ]);
