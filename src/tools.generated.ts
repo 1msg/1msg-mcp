@@ -33,7 +33,7 @@ export const GENERATED_MCP_TOOLS: GeneratedMcpTool[] = [
   {
     "name": "add_template",
     "operationId": "addTemplate",
-    "description": "Create a WABA message template (`name`, `category`, `language`, `components`).\nAfter create, Meta reviews the template; list it with `GET /templates`.\n",
+    "description": "Create a WABA message template (`name`, `category`, `language`, `components`).\nAfter create, Meta reviews the template; list it with `GET /templates`.\n\nAuthentication OTP templates (`category: AUTHENTICATION`, copy-code / OTP\nbutton) can later be sent only to a phone number. Meta does not accept a\nBSUID recipient for them (error 131062). If the recipient is known only by\nBSUID — for example they use a username and their phone number is not in\nyour Business Portfolio — that template cannot be sent.\n\nTo ask a BSUID user for their phone number, add a `REQUEST_CONTACT_INFO`\nbutton on a `UTILITY` or `MARKETING` template. Do not send `text` on that\nbutton — WhatsApp sets the label (and rejects a custom one). The button\nalso has no send-time parameters: `POST /sendTemplate` does not take a\nbutton component for it. Inside an open 24-hour window, call\n`POST /sendContactInfo` instead of a template.\n\nWhen the user shares the number, the inbound webhook is a `contacts`\nmessage with `origin: contact_request`. The phone is stored on that BSUID\nautomatically. See `POST /sendContactInfo`.\n\n```json\n{\n  \"name\": \"request_phone\",\n  \"category\": \"UTILITY\",\n  \"language\": \"en_US\",\n  \"components\": [\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Please share your phone number so we can continue.\"\n    },\n    {\n      \"type\": \"BUTTONS\",\n      \"buttons\": [{ \"type\": \"REQUEST_CONTACT_INFO\" }]\n    }\n  ]\n}\n```\n",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1393,6 +1393,48 @@ export const GENERATED_MCP_TOOLS: GeneratedMcpTool[] = [
     ]
   },
   {
+    "name": "send_contact_info",
+    "operationId": "sendContactInfo",
+    "description": "Send a service-window interactive message that asks the WhatsApp user to share\ntheir phone number (`request_contact_info`).\n\nUse this when you only know the user by BSUID (WhatsApp username) and the\n24-hour customer service window is open. Outside that window, create a\nUTILITY or MARKETING template with a `REQUEST_CONTACT_INFO` button\n(`POST /addTemplate`) and send it with `POST /sendTemplate`.\n\n`body` is the text shown above the button (1–1024 characters). WhatsApp\nchooses the button label. This method has no button-text field — do not send\none.\n\n```json\n{\n  \"bsuid\": \"US.13491208655302741918\",\n  \"body\": \"Please share your phone number so we can reach you.\"\n}\n```\n\n`phone`, `chatId` (`…@c.us`, `…@lid`, `…@username`), or `bsuid` identifies\nthe recipient. One of them is enough.\n\nAfter Meta accepts the send, the outgoing webhook and stored history message\nuse this same text as `messages[].body` (`type: interactive`).\n\nWhen the user taps the button, Meta sends an inbound `contacts` message.\nThe sender stays the BSUID. The shared number is on the card with\n`origin: contact_request`. We write that phone onto the existing BSUID\ncontact automatically — there is no separate “link phone” call.\n\n```json\n{\n  \"contacts\": [\n    {\n      \"profile\": { \"name\": \"Ada\", \"username\": \"ada\" },\n      \"user_id\": \"US.13491208655302741918\"\n    }\n  ],\n  \"messages\": [\n    {\n      \"from_user_id\": \"US.13491208655302741918\",\n      \"type\": \"contacts\",\n      \"contacts\": [\n        {\n          \"origin\": \"contact_request\",\n          \"phones\": [{ \"phone\": \"+1 202-555-0123\", \"wa_id\": \"12025550123\" }]\n        }\n      ]\n    }\n  ]\n}\n```\n\nThe stored inbound message body is the digits (`12025550123`).\n\nIf Meta later includes a phone on an ordinary message or status for that\nsame BSUID (`wa_id`, `from`, or `recipient_id`, together with `user_id` /\n`recipient_user_id`), that phone is merged onto the same contact. A contact\ncard the user forwards (`origin` other than `contact_request`) is someone\nelse's number and is not stored as this sender's phone.\n",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "phone": {
+          "type": "string",
+          "description": "Recipient phone with country code. Use phone, chatId, or bsuid."
+        },
+        "chatId": {
+          "type": "string",
+          "description": "Recipient chat ID (`phone@c.us`, BSUID `@lid`, or username `@username`)."
+        },
+        "bsuid": {
+          "type": "string",
+          "description": "Business-scoped user id, for example `US.13491208655302741918`."
+        },
+        "quotedMsgId": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string",
+          "description": "Text shown above the share-contact button. WhatsApp sets the\nbutton label; do not send button text.\n",
+          "minLength": 1,
+          "maxLength": 1024
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "body"
+      ]
+    },
+    "inputFields": [
+      "phone",
+      "chatId",
+      "bsuid",
+      "quotedMsgId",
+      "body"
+    ]
+  },
+  {
     "name": "send_cta_url",
     "operationId": "sendCtaUrl",
     "description": "Send an interactive message with a single call-to-action URL button.",
@@ -1770,7 +1812,7 @@ export const GENERATED_MCP_TOOLS: GeneratedMcpTool[] = [
   {
     "name": "send_message",
     "operationId": "sendMessage",
-    "description": "Send a message to an existing chat. (Only if the dialogue has an Open Session). \nThe message will be added to the queue for sending and delivered even if the phone \nis disconnected from the Internet or authorization is not passed.\n\nOnly one of two parameters is needed to determine the destination - chatId or phone.\n",
+    "description": "Send a message to an existing chat. (Only if the dialogue has an Open Session). \nThe message will be added to the queue for sending and delivered even if the phone \nis disconnected from the Internet or authorization is not passed.\n\nOnly one of two parameters is needed to determine the destination - chatId or phone.\n\nDirect Send is in beta. Meta has not enabled it on every business portfolio,\nso `category` and `directSend` are a beta option: watch delivery errors before\nrelying on them.\n\nSet `category` to `utility` or `authentication` to send outside the 24-hour\nwindow as a Meta Direct Send template instead of the 1MSG marketing\nauto-template. `authentication` is part of that beta and is not recommended.\n`directSend.serviceFirst: true` tries a free service message\nfirst and uses Direct Send only when Meta rejects it because the window is\nclosed (131047). `directSend.templateName` is only valid with `utility`\n(`^[a-z0-9_]+$`, max 512). Direct Send text is limited to 1024 characters.\nWithout `templateName`, the first unseen phrase may be delivered as Meta's\nonboarding template. A named template does not guarantee delivery — wait for\nwebhook errors 131000 or 132021. An open 24-hour window is still billed as\nutility when `category` is set and `serviceFirst` is not true.\n",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1798,6 +1840,34 @@ export const GENERATED_MCP_TOOLS: GeneratedMcpTool[] = [
           "minimum": 1000000000,
           "maximum": 999999999999999,
           "example": 12020721369
+        },
+        "category": {
+          "type": "string",
+          "description": "Optional Direct Send category. Direct Send is in beta: Meta has not enabled\nit on every business portfolio. `utility` or `authentication` enables it.\n`authentication` is part of that beta and is not recommended. Omit or\n`service` keeps a normal service message (and the marketing auto-template\noutside the 24-hour window). `marketing` is rejected.\n",
+          "enum": [
+            "utility",
+            "authentication",
+            "service"
+          ],
+          "example": "utility"
+        },
+        "directSend": {
+          "type": "object",
+          "description": "Optional. Ignored unless `category` is `utility` or `authentication`.\n`serviceFirst` is not forwarded to Meta.\n",
+          "properties": {
+            "serviceFirst": {
+              "type": "boolean",
+              "description": "When true, send a service message first. Success stops there.\nA closed-window error (131047) retries as Direct Send.\nAny other error is returned and Direct Send is not attempted.\nOmit or false to send Direct Send immediately, even inside an open window.\n"
+            },
+            "templateName": {
+              "type": "string",
+              "description": "Utility only. Meta creates or reuses a Direct Send template with this exact\nname (`^[a-z0-9_]+$`, max 512). Do not reuse a template created by hand.\n",
+              "pattern": "^[a-z0-9_]+$",
+              "maxLength": 512,
+              "example": "order_shipped"
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false,
@@ -1809,7 +1879,9 @@ export const GENERATED_MCP_TOOLS: GeneratedMcpTool[] = [
       "body",
       "quotedMsgId",
       "chatId",
-      "phone"
+      "phone",
+      "category",
+      "directSend"
     ]
   },
   {
@@ -2143,7 +2215,7 @@ export const GENERATED_MCP_TOOLS: GeneratedMcpTool[] = [
   {
     "name": "send_template",
     "operationId": "sendTemplate",
-    "description": "Send a WhatsApp **template** message (works outside the 24-hour session window).\n\nUse this tool — not `send_message` — when the 24h session is closed.\n\n`params` MUST be Cloud API **component objects**, never a flat list of strings\nand never the old On-Prem `hsm` / `localizable_params` format.\n\nExample body variable `{{1}}`:\n\n```json\n{\n  \"type\": \"body\",\n  \"parameters\": [{ \"type\": \"text\", \"text\": \"Ivan\" }]\n}\n```\n\nDo not send `\"type\": \"hsm\"` and do not send `params: [\"Ivan\", \"123\"]`.\n\nSupported `params` button `sub_type` values include: `url`, `quick_reply`,\n`copy_code` / `coupon_code`, `catalog`, `flow`, `limited_time_offer`, and\n**`order_details`** (WhatsApp Payments **India only** — requires an approved\nUtility template with an ORDER_DETAILS button).\n\nConvenience wrapper with structured fields: `POST /sendOrderDetails`.\n",
+    "description": "Send a WhatsApp **template** message (works outside the 24-hour session window).\n\nUse this tool — not `send_message` — when the 24h session is closed.\n\n`params` MUST be Cloud API **component objects**, never a flat list of strings\nand never the old On-Prem `hsm` / `localizable_params` format.\n\nExample body variable `{{1}}`:\n\n```json\n{\n  \"type\": \"body\",\n  \"parameters\": [{ \"type\": \"text\", \"text\": \"Ivan\" }]\n}\n```\n\nDo not send `\"type\": \"hsm\"` and do not send `params: [\"Ivan\", \"123\"]`.\n\nSupported `params` button `sub_type` values include: `url`, `quick_reply`,\n`copy_code` / `coupon_code`, `catalog`, `flow`, `limited_time_offer`, and\n**`order_details`** (WhatsApp Payments **India only** — requires an approved\nUtility template with an ORDER_DETAILS button).\n\nConvenience wrapper with structured fields: `POST /sendOrderDetails`.\n\nAuthentication OTP templates (category `AUTHENTICATION`, or a template with\nan OTP / copy-code button) can only be sent to a phone number (`phone` or a\nphone `chatId`). Meta rejects a BSUID `recipient` for these templates with\nerror 131062. If the recipient is known only by BSUID — for example they\nuse a username and their phone number is not in your Business Portfolio —\nthe template cannot be sent.\n\nA `REQUEST_CONTACT_INFO` button (UTILITY or MARKETING only) has no\nsend-time parameters. Do not add a button component for it in `params`,\nand do not send button text — WhatsApp sets that label on the template.\nCreate the button with `POST /addTemplate` as\n`{ \"type\": \"REQUEST_CONTACT_INFO\" }` with no `text`. Inside an open 24-hour\nwindow, `POST /sendContactInfo` asks for the number without a template.\n",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -2194,7 +2266,7 @@ export const GENERATED_MCP_TOOLS: GeneratedMcpTool[] = [
         },
         "useMMlite": {
           "type": "boolean",
-          "description": "Force Marketing Messages API (POST marketing_messages).\nIf omitted: auto for MARKETING category when channel has mm_lite_enabled\nand mm_lite_available service settings.\n"
+          "description": "Force Marketing Messages API (POST marketing_messages).\nIf omitted, and the channel has mm_lite_enabled and mm_lite_available:\nMARKETING templates and templates with an unknown category use\nmarketing_messages. An unknown category falls back to messages\n(mmLiteFallback) when Meta rejects it. Known AUTHENTICATION and\nUTILITY templates stay on messages. useMMlite:false forces messages.\n"
         },
         "messageActivitySharing": {
           "type": "boolean",

@@ -14,7 +14,7 @@ import { polyfillChannelSettings } from './polyfill-channel-settings';
 import { GENERATED_MCP_TOOL_COUNT, GENERATED_MCP_TOOLS } from './tools.generated';
 
 const SERVER_NAME = '@1msg/mcp';
-const SERVER_VERSION = '2.0.4';
+const SERVER_VERSION = '2.1.0';
 
 function serializeToolResult(result: unknown): string {
   if (typeof result === 'string') {

@@ -18,7 +18,7 @@ import { RateLimiter, rateLimitKeyFromToken } from './rate-limit';
 import { createMcpServer } from './server';
 
 const PACKAGE_NAME = '@1msg/mcp';
-const VERSION = '2.0.4';
+const VERSION = '2.1.0';
 
 interface SessionEntry {
   transport: StreamableHTTPServerTransport;

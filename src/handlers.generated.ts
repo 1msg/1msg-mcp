@@ -423,6 +423,12 @@ export async function invokeGeneratedTool(
       return client.messaging.sendContact(token, bodyArg as never);
     }
 
+    case 'send_contact_info': {
+      const token = client.config.token;
+      const bodyArg = pickArgs(args, inputFields);
+      return client.messaging.sendContactInfo(token, bodyArg as never);
+    }
+
     case 'send_cta_url': {
       const token = client.config.token;
       const bodyArg = pickArgs(args, inputFields);
@@ -493,6 +499,8 @@ export async function invokeGeneratedTool(
       const quotedMsgId = optionalArg(args, 'quotedMsgId');
       const chatId = optionalArg(args, 'chatId');
       const phone = optionalNumber(args, 'phone');
+      const category = optionalArg(args, 'category');
+      const directSend = optionalArg(args, 'directSend');
       return client.sendMessage({ body, quotedMsgId, chatId, phone });
     }
 

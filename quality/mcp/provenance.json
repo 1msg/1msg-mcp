@@ -1,23 +1,23 @@
 {
   "sourceRepository": "https://github.com/1msg/1msg-api",
   "producerSha256": "ebe138675b58bc7b7be7232eedaccf6372cb80152a1fc1a3950d254da878600d",
-  "contractSha256": "b26aa068f67c892144f2f9f2d9d0ce7a39bb12ff8ad01fd52e68f950fcc2f18c",
-  "sdkVersion": "2.0.4",
+  "contractSha256": "afa6ec33dd6e3022d90fdb9c9d9a6081de1af03681502da695e9e92655ba782d",
+  "sdkVersion": "2.1.0",
   "sdkSignatures": {
-    "CallingApi.ts": "129eb7db5b92150022f9da64dae6b85a7db267ae3478e1979f8d71583db458e0",
-    "CatalogApi.ts": "b85c2c5a0f61f6cfbfca720a1e0c03a5b9abf7b680cec6b420705329337f7fc8",
-    "ChannelApi.ts": "a969213513f911a04bbce46357591e9c46220d8b474e075303bfd54b3b6123ff",
-    "FlowsApi.ts": "d1b1ea3d467f99816eb7b888a66d13801a90981419d0f4051b2579c195f8286d",
-    "GroupsApi.ts": "3e5af239ed0272f900480f5c87bfa86f3ac78676d19eb21f659f166bc92cab6f",
-    "MessagingApi.ts": "df6b1fbf5b75516495270882d1ce0046e0e6e253f25314e3f823f669f95d6c1b",
-    "ProfileApi.ts": "b11f725dea52f2afe672b2b6413346f529feb315d336d68712b2f50f5403d217",
-    "TemplatesApi.ts": "9221bc60d79e200c94328a0b175c93d3336050b5154ec8a0d5050a466c385ee8",
-    "UsersApi.ts": "65cbbf11185465c4e8a0a82faa0e62f61f681a449d78f73c1714b9fa1639a5b6",
-    "WebhooksApi.ts": "a64d716467e1643463f0d0c1a508938a0cd0ab4a16bd1e1bf0e8adb9a5df4208"
+    "CallingApi.ts": "df04a08440bdf16dcb7a8d2c94502d286f482dc5e04b4e6c488243cc51df99c0",
+    "CatalogApi.ts": "f429c62167746a10ab82c457669d1127c72cf518b38f4b91373e3e14d5d88fcd",
+    "ChannelApi.ts": "d8c48a29be686480daf967d7a3b5c75b1138aeb1c0796397abcb774d9a307704",
+    "FlowsApi.ts": "636998ee58f0daa1e8c94e4eea0c854e33b6e13d16810a8bb45a7479c053d3f1",
+    "GroupsApi.ts": "c7c469029a30e43150cc5d15cf344040e0c8686c4f9ae8ff0d24ddbfd7270067",
+    "MessagingApi.ts": "0db1aeabf7a2ba576ea83f7ee7a28148337eb7dc2f3194dbd102d278b6f5a6a3",
+    "ProfileApi.ts": "b6b38cc835609d95ca062f12c0f4b2b0ce11b615d2cd2abbca298305c2f47ff5",
+    "TemplatesApi.ts": "1497cf8236bc735841de7d57c7eb62256fcf2866f5824c8221ccd1bc9a5add6c",
+    "UsersApi.ts": "5de5b0468a67245a5d8cd260405608827a67e8712f23e88e7c8d72a85757bdcc",
+    "WebhooksApi.ts": "9ecfe862ee4814142b8048799e76abb915702ae0a66fadf4fd876b6cea1759c2"
   },
-  "contractSourceCommit": "888ee40a635ab19dbff4c101b8d4329790c7254f",
+  "contractSourceCommit": "2d867baf62038def5f0345a0106c252e5b894966",
   "producerTask": "https://plane.1msg.io/1msg/browse/1MSG-156/",
   "producerSource": "1msg-api/gen/generate-mcp-tools.js",
   "signatureProducer": "OpenAPI Generator 7.22.0 plus 1msg-api TypeScript compatibility and exact-optional transforms, same pinned public contract",
-  "producerSourceCommit": "a487c6172c269b84e779b2553cd44161e6973214"
+  "producerSourceCommit": "2d867baf62038def5f0345a0106c252e5b894966"
 }

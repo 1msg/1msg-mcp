@@ -5,7 +5,7 @@ import { loadMcpConfig } from './config';
 import { startMcpServer } from './server';
 
 const PACKAGE_NAME = '@1msg/mcp';
-const VERSION = '2.0.4';
+const VERSION = '2.1.0';
 
 /** Print stdio usage, including the optional platform API key. */
 function printUsage(): void {

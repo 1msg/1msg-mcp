@@ -1,2 +1,2 @@
 minimumReleaseAgeExclude:
-  - '@1msg/sdk@2.0.4'
+  - '@1msg/sdk@2.1.0'

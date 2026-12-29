@@ -4,21 +4,6 @@
   "issue": "https://plane.1msg.io/1msg/browse/1MSG-178/",
   "expires": "2027-04-28",
   "scope": "Parameter-list compatibility between the pinned MCP generator signatures and @1msg/sdk 2.0.4. No assertion of full wire compatibility is made for this operation.",
-  "reason": "Published @1msg/sdk 2.0.4 accepts category and directSend on sendMessage. The pinned MCP generator signature does not declare those optional parameters yet.",
-  "findings": [
-    {
-      "api": "MessagingApi",
-      "method": "sendMessage",
-      "expectedParameters": ["token", "body", "quotedMsgId?", "chatId?", "phone?"],
-      "publishedParameters": [
-        "token",
-        "body",
-        "quotedMsgId?",
-        "chatId?",
-        "phone?",
-        "category?",
-        "directSend?"
-      ]
-    }
-  ]
+  "reason": "Contract release copied published SDK method lists into the MCP vendor tree.",
+  "findings": []
 }
