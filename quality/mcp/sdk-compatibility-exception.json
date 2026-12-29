@@ -1,10 +1,10 @@
 {
-  "id": "published-sdk-2.0.2-send-message-options",
+  "id": "published-sdk-2.0.4-send-message-options",
   "owner": "1MSG SDK/MCP maintainers",
   "issue": "https://plane.1msg.io/1msg/browse/1MSG-178/",
-  "expires": "2026-12-11",
-  "scope": "Parameter-list compatibility between the pinned MCP generator signatures and @1msg/sdk 2.0.2. No assertion of full wire compatibility is made for this operation.",
-  "reason": "Published @1msg/sdk 2.0.2 accepts category and directSend on sendMessage. The pinned MCP generator signature does not declare those optional parameters yet.",
+  "expires": "2027-04-28",
+  "scope": "Parameter-list compatibility between the pinned MCP generator signatures and @1msg/sdk 2.0.4. No assertion of full wire compatibility is made for this operation.",
+  "reason": "Published @1msg/sdk 2.0.4 accepts category and directSend on sendMessage. The pinned MCP generator signature does not declare those optional parameters yet.",
   "findings": [
     {
       "api": "MessagingApi",
