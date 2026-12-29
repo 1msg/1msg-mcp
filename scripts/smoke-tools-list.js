@@ -32,7 +32,8 @@ async function main() {
     const tools = await client.listTools();
     const count = tools.tools.length;
     const names = tools.tools.map((tool) => tool.name).sort();
-    const expected = 62 + PLATFORM_TOOLS.length;
+    const { GENERATED_MCP_TOOL_COUNT } = require('../dist/tools.generated');
+    const expected = GENERATED_MCP_TOOL_COUNT + PLATFORM_TOOLS.length;
     const required = ['send_message', 'platform_list_inbox_channels', 'platform_list_campaigns'];
 
     console.log(`tools/list: ${count} tools`);

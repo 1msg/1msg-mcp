@@ -1,6 +1,6 @@
 # @1msg/mcp
 
-MCP server for the [1MSG](https://1msg.io) WhatsApp Business API — **62 public WhatsApp tools**, plus Inbox and Campaigns (`platform_*`) for Cursor, Claude Desktop, and other [MCP](https://modelcontextprotocol.io/) clients.
+MCP server for the [1MSG](https://1msg.io) WhatsApp Business API — **one tool per public WhatsApp operation**, plus Inbox and Campaigns (`platform_*`) for Cursor, Claude Desktop, and other [MCP](https://modelcontextprotocol.io/) clients.
 
 Transports: **stdio** (local) and **Streamable HTTP** (Cloud).
 
@@ -134,12 +134,12 @@ docker run --rm -p 3100:3100 \
 
 ## Scripts
 
-| Script                               | Purpose                                                                            |
-| ------------------------------------ | ---------------------------------------------------------------------------------- |
-| `pnpm run build`                     | Compile TypeScript → `dist/`                                                       |
-| `pnpm test`                          | Jest unit tests                                                                    |
-| `pnpm run smoke:tools-list`          | Stdio `tools/list` smoke (62 WhatsApp tools plus platform tools; uses dummy token) |
-| `pnpm start` / `pnpm run start:http` | Run stdio / HTTP servers                                                           |
+| Script                               | Purpose                                                                              |
+| ------------------------------------ | ------------------------------------------------------------------------------------ |
+| `pnpm run build`                     | Compile TypeScript → `dist/`                                                         |
+| `pnpm test`                          | Jest unit tests                                                                      |
+| `pnpm run smoke:tools-list`          | Stdio `tools/list` smoke (every WhatsApp tool plus platform tools; uses dummy token) |
+| `pnpm start` / `pnpm run start:http` | Run stdio / HTTP servers                                                             |
 
 ## Architecture
 
