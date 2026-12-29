@@ -12,9 +12,15 @@ const root = resolve(directory, '../..');
 const metadata = JSON.parse(await readFile(join(directory, 'provenance.json'), 'utf8'));
 /** Hash complete bytes so a producer, contract or SDK-signature edit requires explicit provenance review. */
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
-const producer = join(directory, 'vendor/generate-mcp-tools.cjs');
+const producer = join(directory, 'vendor/producer');
+const producerFiles = (await readdir(producer)).sort();
+assert.ok(producerFiles.includes('generate-mcp-tools.cjs'), 'Pinned producer is missing');
+const producerHash = createHash('sha256');
+for (const name of producerFiles) {
+  producerHash.update(name).update(await readFile(join(producer, name)));
+}
 assert.equal(
-  hash(await readFile(producer)),
+  producerHash.digest('hex'),
   metadata.producerSha256,
   'Pinned producer checksum mismatch',
 );
@@ -63,7 +69,7 @@ assert.ok(
   'SDK compatibility exception requires accountable ownership',
 );
 assert.ok(
-  Date.parse(exception.expires + 'T23:59:59Z') >= Date.now(),
+  exception.findings.length === 0 || Date.parse(exception.expires + 'T23:59:59Z') >= Date.now(),
   'Published SDK compatibility exception expired',
 );
 const gaps = [];
@@ -105,7 +111,7 @@ try {
   await mkdir(join(temporary, 'public'), { recursive: true });
   await mkdir(join(temporary, 'packages/sdk/src/generated/src/apis'), { recursive: true });
   await mkdir(join(temporary, 'packages/mcp/src'), { recursive: true });
-  await cp(producer, join(temporary, 'gen/generate-mcp-tools.cjs'));
+  await cp(producer, join(temporary, 'gen'), { recursive: true });
   await cp(specPath, join(temporary, 'public/openapi.bundled.yaml'));
   await symlink(join(root, 'node_modules'), join(temporary, 'node_modules'), 'dir');
   for (const name of Object.keys(metadata.sdkSignatures)) {

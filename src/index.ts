@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { wantsHelp, writeUsage } from './cli-entry';
 import { loadMcpConfig } from './config';
 import { startMcpServer } from './server';
 
@@ -8,7 +9,7 @@ const VERSION = '2.0.4';
 
 /** Print stdio usage, including the optional platform API key. */
 function printUsage(): void {
-  const lines = [
+  writeUsage([
     `${PACKAGE_NAME} v${VERSION}`,
     '',
     'MCP server for the 1msg API (stdio transport).',
@@ -27,12 +28,12 @@ function printUsage(): void {
     '',
     'The server exposes the public WhatsApp tools and the platform tools',
     'and delegates HTTP calls to the @1msg/sdk package.',
-  ];
-  process.stdout.write(`${lines.join('\n')}\n`);
+  ]);
 }
 
+/** Start the stdio server unless the caller asked for usage. */
 async function main(argv: string[]): Promise<number> {
-  if (argv.includes('--help') || argv.includes('-h')) {
+  if (wantsHelp(argv)) {
     printUsage();
     return 0;
   }

@@ -1,8 +1,8 @@
 {
   "sourceRepository": "https://github.com/1msg/1msg-api",
-  "producerSha256": "c6bd3039334b1d4f36d531db1c97596af3467862327d11437c65c42b413df066",
+  "producerSha256": "ebe138675b58bc7b7be7232eedaccf6372cb80152a1fc1a3950d254da878600d",
   "contractSha256": "b26aa068f67c892144f2f9f2d9d0ce7a39bb12ff8ad01fd52e68f950fcc2f18c",
-  "sdkVersion": "2.0.2",
+  "sdkVersion": "2.0.4",
   "sdkSignatures": {
     "CallingApi.ts": "129eb7db5b92150022f9da64dae6b85a7db267ae3478e1979f8d71583db458e0",
     "CatalogApi.ts": "b85c2c5a0f61f6cfbfca720a1e0c03a5b9abf7b680cec6b420705329337f7fc8",
@@ -17,7 +17,7 @@
   },
   "contractSourceCommit": "888ee40a635ab19dbff4c101b8d4329790c7254f",
   "producerTask": "https://plane.1msg.io/1msg/browse/1MSG-156/",
-  "producerSource": "1msg-api/gen/generate-mcp-tools.js with the reviewed 1MSG-156 numeric media ID compatibility patch",
+  "producerSource": "1msg-api/gen/generate-mcp-tools.js",
   "signatureProducer": "OpenAPI Generator 7.22.0 plus 1msg-api TypeScript compatibility and exact-optional transforms, same pinned public contract",
   "producerSourceCommit": "a487c6172c269b84e779b2553cd44161e6973214"
 }

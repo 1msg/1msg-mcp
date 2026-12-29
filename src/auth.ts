@@ -21,7 +21,7 @@ function headerValue(headers: IncomingMessage['headers'], name: string): string 
 }
 
 /** Extract Bearer token from Authorization (or plain token header). */
-export function extractBearerToken(headers: IncomingMessage['headers']): string {
+function extractBearerToken(headers: IncomingMessage['headers']): string {
   const authorization = headerValue(headers, 'authorization');
   if (authorization) {
     const bearer = /^Bearer\s+(.+)$/i.exec(authorization);
@@ -48,7 +48,7 @@ export function extractBearerToken(headers: IncomingMessage['headers']): string 
 }
 
 /** Extract channel instance id from dedicated headers. */
-export function extractInstanceId(headers: IncomingMessage['headers']): string {
+function extractInstanceId(headers: IncomingMessage['headers']): string {
   const instanceId =
     headerValue(headers, 'x-instance-id') ||
     headerValue(headers, 'x-1msg-instance-id') ||

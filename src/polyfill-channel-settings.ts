@@ -200,14 +200,7 @@ export function polyfillChannelSettings(client: ChannelSettingsClient): void {
     createUploadMedia?: (token: string, body?: unknown) => Promise<unknown>;
     deleteMedia?: (tokenOrMediaId: string, mediaIdOrToken?: string) => Promise<unknown>;
     sendContact?: (token: string, body?: unknown) => Promise<unknown>;
-    sendCarousel?: (
-      token: string,
-      params?: unknown,
-      body?: unknown,
-      quotedMsgId?: unknown,
-      chatId?: unknown,
-      phone?: unknown,
-    ) => Promise<unknown>;
+    sendCarousel?: (token: string, ...args: unknown[]) => Promise<unknown>;
   };
 
   /** Resolve the media identifier across both supported SDK argument orders before running the deletion scenario. */
@@ -229,18 +222,12 @@ export function polyfillChannelSettings(client: ChannelSettingsClient): void {
     return postJsonSafe(buildUrl, '/sendContact', sendContactPayload(body));
   };
 
-  messaging.sendCarousel = async (
-    _token: string,
-    params?: unknown,
-    body?: unknown,
-    quotedMsgId?: unknown,
-    chatId?: unknown,
-    phone?: unknown,
-  ) => {
+  /** Forward the published sendCarousel argument list as raw JSON so nested cards survive SDK serialization. */
+  messaging.sendCarousel = async (_token: string, ...args: unknown[]) => {
     return postJsonSafe(
       buildUrl,
       '/sendCarousel',
-      sendCarouselPayload(params, body, quotedMsgId, chatId, phone),
+      sendCarouselPayload(args[0], args[1], args[2], args[3], args[4]),
     );
   };
 }

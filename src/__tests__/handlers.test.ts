@@ -1,7 +1,16 @@
 import type { Client } from '@1msg/sdk';
 
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import { invokeGeneratedTool } from '../handlers.generated';
 import { GENERATED_MCP_TOOLS } from '../tools.generated';
+
+/** Count operations declared by the contract the tools were generated from. */
+function contractOperationCount(): number {
+  const spec = readFileSync(resolve(__dirname, '../../quality/mcp/openapi.yaml'), 'utf8');
+  return new Set([...spec.matchAll(/^\s+operationId:\s+(\S+)\s*$/gm)].map((m) => m[1])).size;
+}
 
 function createMockClient(): Client {
   return {
@@ -170,9 +179,11 @@ describe('invokeGeneratedTool', () => {
   });
 });
 
+/** The generated catalog follows the pinned contract. */
 describe('GENERATED_MCP_TOOLS', () => {
-  it('exposes 62 public API tools including send_message', () => {
-    expect(GENERATED_MCP_TOOLS).toHaveLength(62);
+  /** Every contract operation has a tool. */
+  it('exposes every public API operation including send_message', () => {
+    expect(GENERATED_MCP_TOOLS).toHaveLength(contractOperationCount());
 
     const sendMessage = GENERATED_MCP_TOOLS.find((tool) => tool.name === 'send_message');
     expect(sendMessage).toBeDefined();
