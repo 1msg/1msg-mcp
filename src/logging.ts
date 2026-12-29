@@ -29,7 +29,7 @@ function normalizeKey(key: string): string {
 }
 
 /** Deep-clone value while redacting secrets and obvious PII fields. */
-export function redactForLog(value: unknown, depth = 0): unknown {
+function redactForLog(value: unknown, depth = 0): unknown {
   if (depth > 6) {
     return '[truncated]';
   }

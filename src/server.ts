@@ -11,7 +11,7 @@ import { invokeGeneratedTool } from './handlers.generated';
 import { jsonSchemaToZod } from './json-schema-to-zod';
 import { platformClientFromEnv, registerPlatformTools } from './platform-tools';
 import { polyfillChannelSettings } from './polyfill-channel-settings';
-import { GENERATED_MCP_TOOLS } from './tools.generated';
+import { GENERATED_MCP_TOOL_COUNT, GENERATED_MCP_TOOLS } from './tools.generated';
 
 const SERVER_NAME = '@1msg/mcp';
 const SERVER_VERSION = '2.0.4';
@@ -65,6 +65,10 @@ export function createMcpServer(client: Client, platform?: PlatformClient | unde
     name: SERVER_NAME,
     version: SERVER_VERSION,
   });
+
+  if (GENERATED_MCP_TOOLS.length !== GENERATED_MCP_TOOL_COUNT) {
+    throw new Error('Generated MCP tool inventory is inconsistent');
+  }
 
   for (const tool of GENERATED_MCP_TOOLS) {
     server.registerTool(
